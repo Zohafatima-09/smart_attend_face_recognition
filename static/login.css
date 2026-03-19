@@ -1,0 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+/* ===== RESET ===== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== BODY ===== */
+body {
+    height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: url("/static/image/bg.jpg") center/cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Subtle dark vignette overlay */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.45) 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ===== HEADING ===== */
+h2 {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffffff;
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    z-index: 1;
+
+    /* Entry animation */
+    opacity: 0;
+    animation: slideDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+/* ===== FORM CARD ===== */
+form {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    padding: 44px 40px 40px;
+    border-radius: 20px;
+    width: 360px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.18),
+        0 1px 0 rgba(255,255,255,0.22) inset,
+        0 -1px 0 rgba(0,0,0,0.08) inset;
+
+    /* Entry animation */
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+    animation: cardReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+/* Shimmer line at top of card */
+form::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 12%; right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    border-radius: 1px;
+}
+
+/* ===== INPUT WRAPPER ===== */
+.input-wrap {
+    position: relative;
+    margin: 10px 0;
+
+    opacity: 0;
+    transform: translateY(14px);
+    animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.input-wrap:nth-child(1) { animation-delay: 0.38s; }
+.input-wrap:nth-child(2) { animation-delay: 0.48s; }
+
+/* ===== INPUT FIELDS ===== */
+input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    outline: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1a1a2e;
+    background: rgba(255, 255, 255, 0.82);
+    transition:
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.2s ease;
+}
+
+input::placeholder {
+    color: #9499b0;
+    font-weight: 300;
+}
+
+/* ===== INPUT FOCUS ===== */
+input:focus {
+    border-color: rgba(118, 75, 162, 0.7);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.15), 0 2px 8px rgba(0,0,0,0.08);
+    transform: translateY(-1px);
+}
+
+/* ===== BUTTON WRAPPER ===== */
+.btn-wrap {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.58s forwards;
+}
+
+/* ===== BUTTON ===== */
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #9b72cf 0%, #764ba2 50%, #5c3480 100%);
+    background-size: 200% 200%;
+    background-position: 0% 50%;
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition:
+        background-position 0.4s ease,
+        transform 0.2s ease,
+        box-shadow 0.25s ease;
+    box-shadow: 0 4px 20px rgba(118, 75, 162, 0.4);
+}
+
+/* Ripple shine on button */
+button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.45s ease;
+}
+
+/* ===== BUTTON HOVER ===== */
+button:hover {
+    background-position: 100% 50%;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(118, 75, 162, 0.55);
+}
+
+button:hover::after {
+    transform: translateX(100%);
+}
+
+button:active {
+    transform: translateY(0px) scale(0.98);
+    box-shadow: 0 3px 12px rgba(118, 75, 162, 0.35);
+}
+
+/* ===== ERROR MESSAGE ===== */
+p {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.25);
+    padding: 8px 12px;
+    border-radius: 8px;
+    letter-spacing: 0.2px;
+    animation: shake 0.4s ease;
+}
+
+/* ===== KEYFRAMES ===== */
+@keyframes cardReveal {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-6px); }
+    40%       { transform: translateX(6px); }
+    60%       { transform: translateX(-4px); }
+    80%       { transform: translateX(4px); }
+}

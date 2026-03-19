@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Attend</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #c8dbc8;
+      --panel-bg:     #a8c5a8;
+      --card-bg:      #6aaa4a;
+      --btn-bg:       #e8f0e8;
+      --btn-border:   #aabfaa;
+      --blue:         #90bcd8;
+      --blue-dark:    #6aaac8;
+      --text-dark:    #1a2a1a;
+      --text-mid:     #2a3a2a;
+      --logout-bg:    #7ab8d8;
+      --logout-hover: #5aa0c0;
+      --input-bg:     #f0f5f0;
+      --radius:       14px;
+      --radius-sm:    8px;
+      --red:          #e05a4a;
+      --red-hover:    #c04030;
+      --green:        #4aaa5a;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--text-dark);
+    }
+
+    /* ── TOP BAR ── */
+    .top-bar {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .top-bar h1 {
+      font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+      font-weight: 900; letter-spacing: -0.5px;
+    }
+    .btn-logout {
+      background: var(--logout-bg); color: var(--text-dark);
+      border: none; border-radius: var(--radius);
+      padding: 10px 26px; font-size: 1rem; font-weight: 800;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      text-decoration: none;
+    }
+    .btn-logout:hover { background: var(--logout-hover); transform: translateY(-1px); }
+    .btn-logout::after { content: '→'; font-size: 1.1rem; }
+
+    /* ── ACTION ROW ── */
+    .action-row {
+      display: flex; align-items: center; gap: 10px;
+      flex-wrap: wrap;
+      background: var(--btn-bg); border: 2px solid var(--btn-border);
+      border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px;
+    }
+    .btn-action {
+      background: var(--btn-bg); border: 2px solid var(--btn-border);
+      border-radius: var(--radius-sm); padding: 9px 18px;
+      font-size: 0.88rem; font-weight: 800;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      color: var(--text-dark); white-space: nowrap;
+      transition: background 0.18s, transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-action:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    .btn-action:hover:not(:disabled) {
+      background: #dce8dc; transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    .btn-action.active  { background: var(--green); color: #fff; border-color: #3a8a3a; }
+    .btn-action.danger  { background: #fde8e6; border-color: #e0a0a0; color: var(--red); }
+    .btn-action.danger:hover:not(:disabled) { background: var(--red); color: #fff; }
+
+    .input-name {
+      flex: 1; min-width: 180px; background: var(--input-bg);
+      border: 2px solid var(--btn-border); border-radius: var(--radius-sm);
+      padding: 9px 14px; font-size: 0.85rem;
+      font-family: 'Nunito', sans-serif; color: var(--text-dark);
+      outline: none; transition: border-color 0.2s;
+    }
+    .input-name::placeholder { color: #999; }
+    .input-name:focus { border-color: var(--blue-dark); }
+
+    /* ── MAIN LAYOUT — single column ── */
+    .main-col { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Stats Panel */
+    .stats-panel { background: var(--panel-bg); border-radius: var(--radius); padding: 18px 20px; }
+    .stats-panel h2 { text-align: center; font-size: 1.1rem; font-weight: 900; margin-bottom: 16px; }
+    .stats-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 500px) { .stats-cards { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--card-bg); border-radius: var(--radius);
+      padding: 18px 12px; text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12); transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card .label { font-size: 0.85rem; font-weight: 800; margin-bottom: 8px; line-height: 1.3; }
+    .stat-card .number {
+      font-size: 2.6rem; font-weight: 900;
+      font-family: 'Space Mono', monospace; line-height: 1;
+    }
+
+    /* Camera Panel */
+    .camera-panel { background: var(--panel-bg); border-radius: var(--radius); padding: 18px 20px; }
+    .camera-panel h2 { text-align: center; font-size: 1.05rem; font-weight: 900; margin-bottom: 14px; }
+    .camera-wrap {
+      position: relative; background: #1a2a1a;
+      border-radius: var(--radius-sm); overflow: hidden;
+      height: 420px; display: flex; align-items: center; justify-content: center;
+    }
+    #cameraFeed { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .camera-placeholder-screen {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      color: rgba(255,255,255,0.4); transition: opacity 0.3s;
+    }
+    .camera-placeholder-screen.hidden { opacity: 0; pointer-events: none; }
+    .camera-icon { font-size: 3.5rem; }
+    .camera-hint { font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .camera-badge {
+      position: absolute; top: 10px; right: 10px;
+      background: var(--red); color: #fff;
+      font-size: 0.7rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 20px;
+      display: none; align-items: center; gap: 5px;
+      animation: pulse 1.5s infinite;
+    }
+    .camera-badge.visible { display: flex; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+    .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+
+    /* ── ATTENDANCE REGISTER — side by side panels ── */
+    .register-wrap { display: flex; flex-direction: column; gap: 0; border-radius: var(--radius); overflow: hidden; }
+    .register-title {
+      font-size: 1.15rem; font-weight: 900; text-align: center;
+      background: var(--panel-bg); padding: 13px;
+    }
+    .register-panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: rgba(0,0,0,0.08);
+    }
+    @media (max-width: 600px) { .register-panels { grid-template-columns: 1fr; } }
+
+    .register-section { background: var(--card-bg); padding: 16px; }
+    .section-title { font-size: 0.95rem; font-weight: 900; text-align: center; margin-bottom: 10px; }
+    .section-count {
+      display: inline-block; background: rgba(255,255,255,0.3);
+      border-radius: 20px; padding: 1px 8px;
+      font-size: 0.75rem; margin-left: 6px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .student-list {
+      display: flex; flex-direction: column; gap: 5px;
+      max-height: 260px; overflow-y: auto; padding-right: 4px;
+    }
+    .student-list::-webkit-scrollbar { width: 4px; }
+    .student-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 4px; }
+
+    .student-item {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 8px;
+      padding: 6px 8px;
+      background: rgba(255,255,255,0.12);
+      border-radius: var(--radius-sm);
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .student-info { display: flex; align-items: center; gap: 8px; flex: 1; overflow: hidden; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 0.72rem; font-weight: 900; color: var(--text-dark);
+    }
+    .student-name {
+      font-size: 0.76rem; font-weight: 800; color: var(--text-dark);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .student-time {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--text-dark); white-space: nowrap;
+    }
+    .empty-state {
+      text-align: center; color: rgba(26,42,26,0.5);
+      font-size: 0.8rem; font-weight: 700; padding: 20px 0;
+    }
+
+    /* ── SPINNER ── */
+    .spinner {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid rgba(0,0,0,0.2); border-top-color: var(--text-dark);
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+      vertical-align: middle; margin-right: 4px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1a2a1a; color: #fff;
+      padding: 12px 24px; border-radius: 30px;
+      font-size: 0.9rem; font-weight: 700; z-index: 9999;
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      pointer-events: none; white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4); z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--btn-bg); border-radius: var(--radius);
+      padding: 28px 32px; max-width: 340px; width: 90%;
+      text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    .modal-box h3 { font-size: 1.2rem; font-weight: 900; margin-bottom: 10px; }
+    .modal-box p  { font-size: 0.9rem; color: var(--text-mid); margin-bottom: 22px; line-height: 1.5; }
+    .modal-btns   { display: flex; gap: 12px; justify-content: center; }
+    .modal-btns button {
+      padding: 10px 28px; border-radius: var(--radius-sm);
+      border: 2px solid var(--btn-border);
+      font-family: 'Nunito', sans-serif; font-weight: 800;
+      font-size: 0.9rem; cursor: pointer; transition: all 0.18s;
+    }
+    .modal-btns .btn-cancel  { background: var(--btn-bg); color: var(--text-dark); }
+    .modal-btns .btn-cancel:hover { background: #dce8dc; }
+    .modal-btns .btn-confirm { background: var(--red); color: #fff; border-color: var(--red); }
+    .modal-btns .btn-confirm:hover { background: var(--red-hover); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <h1>Welcome to Smart Attend</h1>
+    <a class="btn-logout" id="btnLogout" href="#">Logout</a>
+  </div>
+
+  <!-- STATS — above action row -->
+  <div class="stats-panel" style="margin-bottom:16px;">
+    <h2>Today's Attendance Count</h2>
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="label">Total Student Count</div>
+        <div class="number" id="totalCount">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Present Count</div>
+        <div class="number" id="presentCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Absent Count</div>
+        <div class="number" id="absentCount">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION ROW -->
+  <div class="action-row">
+    <button class="btn-action" id="btnStart">▶ Start Camera</button>
+    <button class="btn-action" id="btnStop">■ Stop Camera</button>
+    <button class="btn-action" id="btnAdd">+ Add Student</button>
+    <button class="btn-action danger" id="btnDelete">✕ Delete Student</button>
+    <input class="input-name" id="inputName" type="text" placeholder="ENTER NAME OF THE STUDENT" />
+  </div>
+
+  <!-- SINGLE COLUMN LAYOUT -->
+  <div class="main-col">
+
+    <!-- Camera -->
+    <div class="camera-panel">
+      <h2>Camera Preview Section</h2>
+      <div class="camera-wrap">
+        <img id="cameraFeed" alt="Camera feed" />
+        <div class="camera-placeholder-screen" id="cameraPlaceholder">
+          <div class="camera-icon">📷</div>
+          <div class="camera-hint">Press Start Camera</div>
+        </div>
+        <div class="camera-badge" id="recBadge">
+          <div class="rec-dot"></div> LIVE
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Register — BELOW camera, side-by-side panels -->
+    <div class="register-wrap">
+      <div class="register-title">Attendance Register</div>
+      <div class="register-panels">
+
+        <div class="register-section">
+          <div class="section-title">
+            Present Students
+            <span class="section-count" id="presentBadge">0</span>
+          </div>
+          <div class="student-list" id="presentList">
+            <div class="empty-state">No students marked present</div>
+          </div>
+        </div>
+
+        <div class="register-section">
+          <div class="section-title">
+            Absent Students
+            <span class="section-count" id="absentBadge">0</span>
+          </div>
+          <div class="student-list" id="absentList">
+            <div class="empty-state">No students absent</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- LOGOUT CONFIRM MODAL -->
+  <div class="modal-overlay" id="logoutModal">
+    <div class="modal-box">
+      <h3>Confirm Logout</h3>
+      <p>Are you sure you want to logout from Smart Attend?</p>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="cancelLogout">Cancel</button>
+        <button class="btn-confirm" id="confirmLogout">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  function showToast(msg, duration = 2800) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  function initials(name) {
+    return name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+
+  function setLoading(btn, loading) {
+    if (loading) {
+      btn.disabled = true;
+      btn._origText = btn.innerHTML;
+      btn.innerHTML = `<span class="spinner"></span> ${btn._origText}`;
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = btn._origText || btn.innerHTML;
+    }
+  }
+
+  async function api(path, method = 'POST', body = null) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(path, opts);
+    return res.json();
+  }
+
+  function formatTime(datetimeStr) {
+    if (!datetimeStr) return '—';
+    const parts = datetimeStr.split(' ');
+    return parts.length >= 2 ? parts[1] : datetimeStr;
+  }
+
+  async function refreshAttendance() {
+    try {
+      const [studentsData, attendanceData] = await Promise.all([
+        api('/students', 'GET'),
+        api('/attendance_json', 'GET'),
+      ]);
+
+      const allStudents = (studentsData.students || []).map(n => n.toUpperCase());
+      const presentMap  = new Map();
+      (attendanceData.records || []).forEach(r => {
+        presentMap.set(r.name.toUpperCase(), formatTime(r.datetime));
+      });
+      const absentStudents = allStudents.filter(n => !presentMap.has(n));
+
+      document.getElementById('totalCount').textContent   = allStudents.length;
+      document.getElementById('presentCount').textContent = presentMap.size;
+      document.getElementById('absentCount').textContent  = absentStudents.length;
+      document.getElementById('presentBadge').textContent = presentMap.size;
+      document.getElementById('absentBadge').textContent  = absentStudents.length;
+
+      const pList = document.getElementById('presentList');
+      pList.innerHTML = presentMap.size === 0
+        ? '<div class="empty-state">No students marked present yet</div>'
+        : [...presentMap.entries()].map(([name, time]) => `
+            <div class="student-item">
+              <div class="student-info">
+                <div class="avatar">${initials(name)}</div>
+                <span class="student-name">${name}</span>
+              </div>
+              <span class="student-time">${time}</span>
+            </div>`).join('');
+
+      const aList = document.getElementById('absentList');
+      aList.innerHTML = allStudents.length === 0
+        ? '<div class="empty-state">No students registered yet</div>'
+        : absentStudents.length === 0
+          ? '<div class="empty-state">All students are present! 🎉</div>'
+          : absentStudents.map(name => `
+              <div class="student-item">
+                <div class="student-info">
+                  <div class="avatar">${initials(name)}</div>
+                  <span class="student-name">${name}</span>
+                </div>
+                <span class="student-time">Absent</span>
+              </div>`).join('');
+
+    } catch (e) { /* silent */ }
+  }
+
+  refreshAttendance();
+  setInterval(refreshAttendance, 4000);
+
+  // ── CAMERA ──
+  let cameraOn = false;
+
+  document.getElementById('btnStart').addEventListener('click', async () => {
+    if (cameraOn) { showToast('📷 Camera is already running'); return; }
+    const btn = document.getElementById('btnStart');
+    setLoading(btn, true);
+    try {
+      const data = await api('/start_camera');
+      cameraOn = true;
+      const feed = document.getElementById('cameraFeed');
+      feed.src = '/video';
+      feed.style.display = 'block';
+      feed.style.width = '100%'; feed.style.height = '100%'; feed.style.objectFit = 'cover';
+      document.getElementById('cameraPlaceholder').classList.add('hidden');
+      document.getElementById('recBadge').classList.add('visible');
+      btn.classList.add('active');
+      showToast('📷 ' + (data.status || 'Camera Started'));
+    } catch (e) { showToast('❌ Could not start camera — is the server running?'); }
+    setLoading(btn, false);
+  });
+
+  document.getElementById('btnStop').addEventListener('click', async () => {
+    if (!cameraOn) { showToast('Camera is not running'); return; }
+    const btn = document.getElementById('btnStop');
+    setLoading(btn, true);
+    try {
+      const data = await api('/stop_camera');
+      cameraOn = false;
+      const feed = document.getElementById('cameraFeed');
+      feed.src = ''; feed.style.display = 'none';
+      document.getElementById('cameraPlaceholder').classList.remove('hidden');
+      document.getElementById('recBadge').classList.remove('visible');
+      document.getElementById('btnStart').classList.remove('active');
+      showToast('⏹ ' + (data.status || 'Camera Stopped'));
+    } catch (e) { showToast('❌ Could not stop camera'); }
+    setLoading(btn, false);
+  });
+
+  // ── ADD STUDENT ──
+  document.getElementById('btnAdd').addEventListener('click', async () => {
+    const input = document.getElementById('inputName');
+    const name  = input.value.trim();
+    if (!name) { showToast('⚠️ Enter a student name first'); return; }
+    const btn = document.getElementById('btnAdd');
+    setLoading(btn, true);
+    try {
+      const data = await api('/add_user', 'POST', { name });
+      if (data.message && data.message.toLowerCase().includes('success')) {
+        input.value = '';
+        showToast(`✅ ${data.message}`);
+        refreshAttendance();
+      } else {
+        showToast(`⚠️ ${data.message || 'Could not add student'}`);
+      }
+    } catch (e) { showToast('❌ Server error while adding student'); }
+    setLoading(btn, false);
+  });
+
+  // ── DELETE STUDENT ──
+  document.getElementById('btnDelete').addEventListener('click', async () => {
+    const input = document.getElementById('inputName');
+    const name  = input.value.trim();
+    if (!name) { showToast('⚠️ Enter a student name to delete'); return; }
+    const btn = document.getElementById('btnDelete');
+    setLoading(btn, true);
+    try {
+      const data = await api('/delete_user', 'POST', { name });
+      if (data.message && data.message.toLowerCase().includes('deleted')) {
+        input.value = '';
+        showToast(`🗑️ ${data.message}`);
+        refreshAttendance();
+      } else {
+        showToast(`⚠️ ${data.message || 'User not found'}`);
+      }
+    } catch (e) { showToast('❌ Server error while deleting student'); }
+    setLoading(btn, false);
+  });
+
+  document.getElementById('inputName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btnAdd').click();
+  });
+
+  // ── LOGOUT ──
+  document.getElementById('btnLogout').addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('logoutModal').classList.add('open');
+  });
+  document.getElementById('cancelLogout').addEventListener('click', () => {
+    document.getElementById('logoutModal').classList.remove('open');
+  });
+  document.getElementById('confirmLogout').addEventListener('click', () => {
+    sessionStorage.clear();
+    window.location.href = '/logout';
+  });
+  </script>
+
+</body>
+</html>
